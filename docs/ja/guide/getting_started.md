@@ -35,6 +35,12 @@ TestProf.configure do |config|
 end
 ```
 
+レポートなどを保存するフォルダーは、環境変数 `TEST_PROF_OUTPUT_DIR` でも設定できます。
+
+```sh
+TEST_PROF_OUTPUT_DIR=reports/test_prof bundle exec rake
+```
+
 また、「`TEST_PROF_REPORT`」という環境変数を使用して、レポート名に識別子を追加することができます。  
 これは、異なるセットアップ間でレポートを比較したい場合に役立ちます。
 

@@ -26,7 +26,7 @@ const CHECKOUT = {
   team: 'https://buy.stripe.com/bJedR9fdm42ybFYaq0dUY03',
   business: 'https://buy.stripe.com/bJe8wP2qAbv0h0i55GdUY02',
 }
-const PROMO_CODE = 'CYBER50'
+const PROMO_CODE = 'LAUNCH50'
 const checkoutUrl = (plan: keyof typeof CHECKOUT) =>
   promoActive.value ? `${CHECKOUT[plan]}?prefilled_promo_code=${PROMO_CODE}` : CHECKOUT[plan]
 

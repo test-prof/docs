@@ -1,6 +1,6 @@
 // Shared by the TestPro page and the purchase confirmation page.
 
-// Cyber week: 50% off the first year until the end of 15 Dec 2026, Pacific time.
+// Launch price (code LAUNCH50): 50% off the first year until the end of 15 Dec 2026, Pacific time.
 export const PROMO_ENDS_AT = Date.parse('2026-12-16T08:00:00Z')
 
 // Pages start from the promo state at build time, so the browser hydrates the same HTML

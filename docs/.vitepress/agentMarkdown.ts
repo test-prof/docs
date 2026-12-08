@@ -5,7 +5,7 @@
 // TestProLayout), so for those we convert the <main> of the built HTML instead.
 // Either way the Markdown comes from the same source as the HTML.
 //
-// Agents find the copy three ways:
+// Agents find the copy four ways:
 // - the URL plus .md (/index.md for the root and for a URL ending in /),
 // - <link rel="alternate" type="text/markdown"> in the <head> (transformHead),
 // - a Link header, written to _headers here,
@@ -58,11 +58,12 @@ const isBlank = (node: any) => node.type === 'text' && !node.value.trim()
 // - a row of links (a hero's buttons, a list of logos) becomes a list,
 // - a <summary> (an FAQ question) becomes a heading,
 // - elements that sit side by side with no text between them get a space,
-//   so "2.7x" and "vs. TestProf only" don't run together,
+//   so "2.7x" and "vs. TestProf only" don't run together (outside code),
 // - links get absolute URLs, so the Markdown works out of context.
 const tidyHast = (pageUrl: string) => () => (tree: any) => {
   const walk = (node: any) => {
-    if (!node.children) return
+    // Code stays as it is: its highlighted spans sit side by side on purpose.
+    if (!node.children || isElement(node, 'pre') || isElement(node, 'code')) return
     node.children = node.children.flatMap((child: any) => {
       if (child.type === 'comment') return []
       if (!isElement(child)) return [child]

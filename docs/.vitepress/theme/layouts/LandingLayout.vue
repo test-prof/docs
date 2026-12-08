@@ -62,7 +62,7 @@ onMounted(() => {
             <a class="btn btn-alt" href="/pro">See TestPro</a>
             <a class="btn btn-alt" href="/pro#pricing">Pricing</a>
           </div>
-          <p v-if="promoActive" class="pro-promo"><strong>Launch price:</strong> half off your first year if you buy by December 11.</p>
+          <p v-if="promoActive" class="pro-promo"><strong>Launch price:</strong> half off your first year if you buy by December 15.</p>
         </div>
         <dl class="pro-stats">
           <div>

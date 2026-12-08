@@ -1,7 +1,7 @@
 // Shared by the TestPro page and the purchase confirmation page.
 
-// Cyber week: 50% off the first year until the end of 11 Dec 2026, Pacific time.
-export const PROMO_ENDS_AT = Date.parse('2026-12-12T08:00:00Z')
+// Cyber week: 50% off the first year until the end of 15 Dec 2026, Pacific time.
+export const PROMO_ENDS_AT = Date.parse('2026-12-16T08:00:00Z')
 
 // Pages start from the promo state at build time, so the browser hydrates the same HTML
 // the server rendered, then switch to the visitor's clock on mount. Starting from the

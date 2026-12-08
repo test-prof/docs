@@ -321,7 +321,7 @@ test-pro install</code></pre>
       <div class="inner">
         <h2>Pricing</h2>
 
-        <p v-if="promoActive" class="promo"><strong>Launch price:</strong> half off your first year if you buy by December 11. We want early users and their feedback.</p>
+        <p v-if="promoActive" class="promo"><strong>Launch price:</strong> half off your first year if you buy by December 15. We want early users and their feedback.</p>
 
         <p class="plans-lead">Same gem on every plan. Pay by team size; we don't check.</p>
 

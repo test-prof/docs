@@ -126,6 +126,7 @@ const faq = [
 
 <template>
   <div class="pro">
+    <main>
     <!-- Hero -->
     <section class="hero" :class="{ playing }">
       <div class="hero-inner">
@@ -433,6 +434,8 @@ test-pro install</code></pre>
         </p>
       </div>
     </section>
+
+    </main>
 
     <!-- Footer -->
     <footer class="footer">

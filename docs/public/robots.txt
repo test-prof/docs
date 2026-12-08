@@ -1,0 +1,8 @@
+# Search engines, AI answers and model training may all use these docs.
+# Content-Signal: https://contentsignals.org
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+Disallow: /pro/thanks
+
+Sitemap: https://test-prof.evilmartians.io/sitemap.xml

@@ -20,6 +20,7 @@ onMounted(() => {
 
 <template>
   <div class="landing">
+    <main>
     <!-- Hero -->
     <section class="hero">
       <div class="hero-inner">
@@ -179,6 +180,8 @@ onMounted(() => {
         </div>
       </div>
     </section>
+
+    </main>
 
     <!-- Footer -->
     <footer class="landing-footer">

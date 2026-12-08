@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 import llmstxt from 'vitepress-plugin-llms'
 import { availableSinceMarkdownPlugin } from './availableSinceMarkdownPlugin'
+import { SITE_URL, markdownHead, writeMarkdownCopies } from './agentMarkdown'
 
 const hopping = (text: string) =>
   [...text].map((letter, i) => (letter === ' ' ? '<span class="gap"></span>' : `<span style="--i: ${i}">${letter}</span>`)).join('')
@@ -176,6 +177,11 @@ export default defineConfig({
   cleanUrls: true,
   ignoreDeadLinks: true,
 
+  sitemap: {
+    hostname: SITE_URL,
+    transformItems: (items) => items.filter((item) => !item.url.startsWith('pro/thanks')),
+  },
+
   vite: {
     // The build time, the same in the server and client bundles (see theme/testproPricing.ts).
     define: { __BUILT_AT__: JSON.stringify(Date.now()) },
@@ -185,6 +191,10 @@ export default defineConfig({
       }),
     ],
   },
+
+  // A Markdown copy of each page for agents: see agentMarkdown.ts.
+  transformHead: ({ pageData }) => markdownHead(pageData),
+  buildEnd: writeMarkdownCopies,
 
   markdown: {
     config(md) {

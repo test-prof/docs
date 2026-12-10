@@ -183,10 +183,14 @@ const faq = [
       <div class="inner">
         <h2>Why we built TestPro</h2>
         <div class="story-body">
+          <img class="story-portrait" src="/assets/images/pro/vladimir-dementyev.webp" width="240" height="240" alt="Hand-drawn portrait of Vladimir Dementyev" loading="lazy" decoding="async" />
           <p>We started TestProf in 2017, after meeting the same slow test suite in project after project at Evil Martians. We collected the fixes into an open-source toolbox, and the first client suite we used it on got five times faster.</p>
           <p>Since then we've used it on suites like Power Home Remodeling's, which went from 53 to 11 minutes in two weeks, and Whop's, which we cut in half twice as it grew from 11,000 to 30,000 examples.</p>
           <p>This year we saw something new: once a team hands code writing to agents, the suite grows faster than anyone can optimize it, and every agent pays for a slow suite on every task. So we wrote down what we know, 40 causes of slow Rails tests (and growing) and how to fix each one, in a form your agent can use. TestProf stays free and open source.</p>
-          <p class="story-sign">- Vladimir Dementyev and the TestProf team at Evil Martians</p>
+          <p class="story-sign">
+            <a class="text-link" href="https://github.com/palkan" target="_blank" rel="noopener">Vladimir Dementyev</a> and the TestProf team at Evil Martians<br />
+            Vladimir created TestProf, AnyCable and Action Policy.
+          </p>
         </div>
       </div>
     </section>
@@ -231,7 +235,7 @@ test-pro install</code></pre>
       <div class="inner">
         <h2>Measured, not promised</h2>
         <p class="section-lead">
-          {{ benchResults.length }} test suites of real Rails apps, with and without TestPro:
+          <span v-if="benchResults.length === 12" class="drawn-count">12</span><template v-else>{{ benchResults.length }}</template> test suites of real Rails apps, with and without TestPro:
           Mastodon, Discourse, Forem, Redmine, Lobsters, Consul and more.
         </p>
 
@@ -277,7 +281,7 @@ test-pro install</code></pre>
           <div class="stat">
             <dt>Median speed-up</dt>
             <dd>
-              <span class="stat-value">{{ times(medianOf(speedups.pro), 1) }}</span>
+              <span class="stat-value"><span class="hand-circle">{{ times(medianOf(speedups.pro), 1) }}</span></span>
               <span class="stat-note">vs. TestProf only: {{ times(medianOf(speedups.alone), 1) }}</span>
             </dd>
           </div>
@@ -378,7 +382,7 @@ test-pro install</code></pre>
     <section id="sprint" class="band soft">
       <div class="inner">
         <h2>Speedup sprint for large suites</h2>
-        <p class="section-lead">
+        <p class="section-lead sprint-lead">
           Two weeks with the TestProf team, for suites too big for one agent run. $12,000, extra weeks $6,000 each, with a year of TestPro for your whole team included.
         </p>
 
@@ -405,11 +409,11 @@ test-pro install</code></pre>
         <dl class="stats sprint-stats">
           <div class="stat">
             <dt><a class="text-link" href="https://evilmartians.com/clients/power-home-remodeling" target="_blank" rel="noopener">Power Home Remodeling</a></dt>
-            <dd><span class="stat-value">53 → 11 min</span><span class="stat-note">core suite of a large modular monolith, two sprints</span></dd>
+            <dd><span class="stat-value">53 <span class="hand-arrow"><span class="visually-hidden">→</span></span> 11 min</span><span class="stat-note">core suite of a large modular monolith, two sprints</span></dd>
           </div>
           <div class="stat">
             <dt><a class="text-link" href="https://evilmartians.com/chronicles/the-whop-chop-how-we-cut-a-rails-test-suite-and-ci-time-in-half" target="_blank" rel="noopener">Whop</a></dt>
-            <dd><span class="stat-value">2x</span><span class="stat-note">faster test suite and CI</span></dd>
+            <dd><span class="stat-value"><span class="hand-underline">2x</span></span><span class="stat-note">faster test suite and CI</span></dd>
           </div>
         </dl>
 
@@ -1769,6 +1773,22 @@ test-pro install</code></pre>
   color: var(--vp-c-text-1);
 }
 
+/* A marker-drawn drop cap. The letter stays in the text, painted over by the
+   drawing, so search, screen readers and the Markdown copy still read "Two". */
+.sprint-lead::first-letter {
+  float: left;
+  margin: 2px 12px 0 -8px;
+  padding: 0 0.2em;
+  font-size: 5em;
+  line-height: 0.98;
+  color: transparent;
+  background: url('/assets/images/pro/dropcap-t.webp') center / contain no-repeat;
+}
+
+.dark .sprint-lead::first-letter {
+  background-image: url('/assets/images/pro/dropcap-t-dark.webp');
+}
+
 .sprint-stats {
   margin: 56px auto 0;
 }
@@ -1928,12 +1948,40 @@ test-pro install</code></pre>
   }
 }
 
-/* Why we built it */
+/* Why we built it: on desktop the portrait floats right and the paragraphs stop
+   short of it, so it reads as a second column; on phones it sits above the text
+   at the same size. */
 .story-body {
-  max-width: 640px;
+  max-width: 940px;
+}
+
+.story-body::after {
+  content: '';
+  display: block;
+  clear: both;
+}
+
+.story-portrait {
+  float: right;
+  width: 240px;
+  height: auto;
+  margin: 0 0 24px 48px;
+  border-radius: 24px;
+  background-color: #fff;
+}
+
+@media (max-width: 640px) {
+  .story-portrait {
+    float: none;
+    display: block;
+    width: 240px;
+    max-width: 100%;
+    margin: 0 0 24px;
+  }
 }
 
 .story-body p {
+  max-width: 640px;
   margin: 0;
   font-size: 1.0625rem;
   line-height: 1.7;
@@ -1948,5 +1996,70 @@ test-pro install</code></pre>
   margin-top: 24px;
   font-size: 0.95rem;
   color: var(--vp-c-text-2);
+}
+/* The suite count, hand-drawn like the sprint drop cap. The drawing says 12, so
+   the template shows it only while there are 12 suites. The digits stay in the
+   text under the drawing for search, screen readers and the Markdown copy. */
+#results .section-lead {
+  display: flow-root;
+}
+
+.drawn-count {
+  float: left;
+  width: 3.6em;
+  height: 3.3em;
+  margin: -2px 12px 0 -10px;
+  color: transparent;
+  background: url('/assets/images/pro/dropcap-12.webp') center / contain no-repeat;
+}
+
+.dark .drawn-count {
+  background-image: url('/assets/images/pro/dropcap-12-dark.webp');
+}
+
+/* Hand-drawn marks on key numbers. The shapes are alpha masks, so the theme's
+   brand color paints them in light and dark mode. */
+.hand-circle,
+.hand-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.hand-circle::after,
+.hand-underline::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  background-color: var(--vp-c-brand-3);
+  -webkit-mask: var(--mark) center / 100% 100% no-repeat;
+  mask: var(--mark) center / 100% 100% no-repeat;
+}
+
+.hand-circle::after {
+  --mark: url('/assets/images/pro/mark-circle.webp');
+  inset: -6px -26px -4px;
+}
+
+.hand-underline {
+  padding-bottom: 8px;
+}
+
+.hand-underline::after {
+  --mark: url('/assets/images/pro/mark-underline.webp');
+  left: -6px;
+  right: -6px;
+  bottom: 0;
+  height: 8px;
+}
+
+.hand-arrow {
+  display: inline-block;
+  width: 1.3em;
+  height: 0.62em;
+  margin: 0 0.12em;
+  vertical-align: 0.05em;
+  background-color: var(--vp-c-brand-3);
+  -webkit-mask: url('/assets/images/pro/mark-arrow.webp') center / contain no-repeat;
+  mask: url('/assets/images/pro/mark-arrow.webp') center / contain no-repeat;
 }
 </style>

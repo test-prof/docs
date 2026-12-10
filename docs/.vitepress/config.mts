@@ -205,7 +205,10 @@ export default defineConfig({
   },
 
   head: [
-    ['link', { rel: 'icon', href: '/favicon.ico' }],
+    // The screen of the TestProf logo: an ICO for older browsers, an SVG for the rest, a PNG for iOS.
+    ['link', { rel: 'icon', href: '/favicon.ico', sizes: '32x32' }],
+    ['link', { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' }],
+    ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
     // Plausible (Martians team, site test-prof.evilmartians.io): cookieless page views on every page,
     // plus the TestPro funnel events from theme/analytics.ts.
     ['script', { async: '', src: 'https://plausible.io/js/pa-V4tg8PFmg_DQiRuhPzCHF.js' }],

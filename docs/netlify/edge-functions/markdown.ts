@@ -1,8 +1,9 @@
 // Content negotiation: a request that prefers Accept: text/markdown gets the page's
 // Markdown copy (written at build time by .vitepress/agentMarkdown.ts) at the same URL.
-// Everything else gets the HTML as before. Both carry Vary: Accept; _headers adds
-// the Link headers.
+// A request that accepts neither HTML nor Markdown gets a 406. Everything else gets
+// the HTML as before. Both carry Vary: Accept; _headers adds the Link headers.
 import type { Config, Context } from '@netlify/edge-functions'
+import { markdownHeaders, markdownNotFound } from '../agentMarkdown.ts'
 
 type Range = { type: string; subtype: string; q: number }
 
@@ -35,6 +36,14 @@ export const prefersMarkdown = (accept: string | null) => {
   return named.q >= qualityOf(ranges, 'text', 'html')
 }
 
+// A client that sends Accept and rates both text/html and text/markdown at 0 (or names
+// neither, as with Accept: image/png). No Accept header at all means anything goes.
+export const acceptsNeither = (accept: string | null) => {
+  if (!accept) return false
+  const ranges = parseAccept(accept)
+  return qualityOf(ranges, 'text', 'html') <= 0 && qualityOf(ranges, 'text', 'markdown') <= 0
+}
+
 // The HTML, with Vary: Accept, since the same URL can also answer with Markdown.
 const html = async (context: Context) => {
   const response = await context.next()
@@ -43,23 +52,31 @@ const html = async (context: Context) => {
 }
 
 export default async (request: Request, context: Context) => {
-  if (!['GET', 'HEAD'].includes(request.method) || !prefersMarkdown(request.headers.get('accept'))) return html(context)
+  if (!['GET', 'HEAD'].includes(request.method)) return html(context)
+  const accept = request.headers.get('accept')
+  if (acceptsNeither(accept)) {
+    return new Response('Available as text/html or text/markdown.\n', {
+      status: 406,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', Vary: 'Accept' },
+    })
+  }
+  if (!prefersMarkdown(accept)) return html(context)
 
   const url = new URL(request.url)
   const markdownPath = url.pathname.endsWith('/') ? `${url.pathname}index.md` : `${url.pathname}.md`
   const markdown = await fetch(new URL(markdownPath, url), { method: request.method })
-  if (!markdown.ok) return html(context)
+  if (!markdown.ok) {
+    // A page with no Markdown copy (the post-checkout page) still gets its HTML;
+    // a page that doesn't exist gets the Markdown 404.
+    const page = await html(context)
+    return page.status === 404 ? markdownNotFound(request) : page
+  }
 
   // Fresh headers: fetch has already decoded the body, so the original
   // Content-Encoding and Content-Length no longer apply.
   return new Response(request.method === 'HEAD' ? null : markdown.body, {
     status: 200,
-    headers: {
-      'Content-Type': 'text/markdown; charset=utf-8',
-      'Cache-Control': 'public, max-age=0, must-revalidate',
-      Vary: 'Accept',
-      Link: `<${url.origin}${url.pathname}>; rel="canonical"`,
-    },
+    headers: { ...markdownHeaders(url.origin, url.pathname), 'Cache-Control': 'public, max-age=0, must-revalidate' },
   })
 }
 

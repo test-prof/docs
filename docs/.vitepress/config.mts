@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress'
 import llmstxt from 'vitepress-plugin-llms'
 import { availableSinceMarkdownPlugin } from './availableSinceMarkdownPlugin'
-import { SITE_URL, markdownHead, writeMarkdownCopies } from './agentMarkdown'
+import { SITE_URL, absoluteLinksInLlmsFull, markdownHead, writeLlmsTxt, writeMarkdownCopies } from './agentMarkdown'
 
 const hopping = (text: string) =>
   [...text].map((letter, i) => (letter === ' ' ? '<span class="gap"></span>' : `<span style="--i: ${i}">${letter}</span>`)).join('')
@@ -190,13 +190,20 @@ export default defineConfig({
     plugins: [
       llmstxt({
         ignoreFiles: ['pro.md', 'pro/**'],
+        // agentMarkdown.ts writes /llms.txt; the plugin writes llms-full.txt and the guide copies.
+        generateLLMsTxt: false,
+        domain: SITE_URL,
       }),
     ],
   },
 
   // A Markdown copy of each page for agents: see agentMarkdown.ts.
   transformHead: ({ pageData }) => markdownHead(pageData),
-  buildEnd: writeMarkdownCopies,
+  buildEnd: async (siteConfig) => {
+    await writeMarkdownCopies(siteConfig)
+    await writeLlmsTxt(siteConfig, guideSidebar)
+    await absoluteLinksInLlmsFull(siteConfig)
+  },
 
   markdown: {
     config(md) {

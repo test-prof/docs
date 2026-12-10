@@ -1,10 +1,16 @@
 # TestProf documentation
 
-TestProf docs website driven by [`docsify`](https://docsify.js.org/#/).
+The source of [test-prof.evilmartians.io](https://test-prof.evilmartians.io), built with [VitePress](https://vitepress.dev).
 
-This repo only contains assets and general docs (not related to a particular TestProf library).
+The site lives in the `docs/` folder: the guide in `docs/guide`, the TestPro pages in `docs/pro`, and the theme and config in `docs/.vitepress`. The guide pages mirror the docs in [the main repo](https://github.com/test-prof/test-prof/tree/master/docs).
 
-Most of the documentation lives in [the main repo](https://github.com/test-prof/test-prof/master/docs).
+To run the site locally:
+
+```sh
+cd docs
+npm ci
+npm run dev
+```
 
 ## Contributing
 
@@ -19,11 +25,11 @@ If you want to propose a bigger change, you might want to use a common flow:
 
 ## Translations
 
-Each localization lives in its own repository:
+Each localization lives in its own folder of this repo:
 
-- Russian: [https://github.com/test-prof/docs-ru](https://github.com/test-prof/docs-ru)
-- Chinese: [https://github.com/test-prof/docs-zh-cn](https://github.com/test-prof/docs-zh-cn)
-- Japanese: [https://github.com/test-prof/docs-ja](https://github.com/test-prof/docs-ja)
+- Russian: `docs/ru`, served at [/ru/](https://test-prof.evilmartians.io/ru/)
+- Chinese: `docs/zh-cn`, served at [/zh-cn/](https://test-prof.evilmartians.io/zh-cn/)
+- Japanese: `docs/ja`, served at [/ja/](https://test-prof.evilmartians.io/ja/)
 
 See [the guide on working on translations](TRANSLATIONS.md).
 
@@ -32,11 +38,11 @@ See [the guide on working on translations](TRANSLATIONS.md).
 We try to keep our documentation both correct and _stylish_ using the following tools:
 
 - [mdl](https://github.com/markdownlint/markdownlint)—Markdown linter, Ruby edition.
-- [liche](https://github.com/raviqqe/liche)—links linter.
+- [lychee](https://github.com/lycheeverse/lychee)—links linter.
 - [forspell](https://github.com/kkuprikov/forspell)—spelling checker.
 - RuboCop with [rubocop-md](https://github.com/rubocop-hq/rubocop-md) and [standard](https://github.com/testdouble/standard)—Ruby code snippets style checking.
 
-To run these tools locally we use [Lefthook](https://github.com/Arkweid/lefthook) (runs linters automatically for every commit).
+To run these tools locally we use [Lefthook](https://github.com/evilmartians/lefthook) (runs linters automatically for every commit).
 
 To sum up:
 
@@ -46,10 +52,11 @@ To sum up:
 gem install mdl
 ```
 
-- Install `liche`:
+- Install `lychee`:
 
 ```sh
-go get -u github.com/raviqqe/liche
+# for MacOS (for other OS see lychee documentation)
+brew install lychee
 ```
 
 - Install Hunspell and Forspell:

@@ -1,0 +1,3 @@
+# Plausible through our own domain, so ad blockers don't drop it. See head in .vitepress/config.mts.
+/_t/s.js  https://plausible.io/js/pa-V4tg8PFmg_DQiRuhPzCHF.js  200
+/_t/e     https://plausible.io/api/event                       200

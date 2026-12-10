@@ -10,7 +10,11 @@
 // - <link rel="alternate" type="text/markdown"> in the <head> (transformHead),
 // - a Link header, written to _headers here,
 // - content negotiation: netlify/edge-functions/markdown.ts serves the copy at the
-//   page's own URL to a request that prefers Accept: text/markdown.
+//   page's own URL to a request that prefers Accept: text/markdown,
+// - /llms.txt, written here, which lists the English guide, TestPro and the translations.
+//
+// Links inside the copies are absolute and point at other copies, so an agent holding
+// one file without its URL can still follow them.
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import type { HeadConfig, PageData, SiteConfig } from 'vitepress'
@@ -46,6 +50,42 @@ export const markdownHead = (pageData: PageData): HeadConfig[] => {
   return [['link', { rel: 'alternate', type: 'text/markdown', href: markdown }]]
 }
 
+// An internal link as the absolute URL of its Markdown copy: ./a.md, /guide/a, /pro#pricing
+// and /ru/ become https://…/guide/a.md, …/pro.md#pricing and …/ru/index.md. External links,
+// mailto: and files with another extension (llms-full.txt, images) keep their target.
+export const markdownLink = (href: string, fromMarkdownPath: string) => {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href) && !href.startsWith(SITE_URL)) return href
+  const url = new URL(href, SITE_URL + fromMarkdownPath)
+  if (url.origin !== SITE_URL) return href
+  let pathname = url.pathname.replace(/\.html$/, '')
+  if (pathname.endsWith('/')) pathname += 'index.md'
+  else if (!/\.[a-z0-9]+$/i.test(pathname)) pathname += '.md'
+  let hash = url.hash
+  try {
+    hash = decodeURIComponent(hash)
+  } catch {}
+  return SITE_URL + pathname + hash
+}
+
+// The same for every inline link and link definition of a Markdown text, outside code.
+const absoluteLinks = (markdown: string, fromMarkdownPath: string) => {
+  let fence: string | null = null
+  return markdown
+    .split('\n')
+    .map((line) => {
+      const marker = line.match(/^\s*(```|~~~)/)?.[1]
+      if (marker) fence = fence === marker ? null : (fence ?? marker)
+      if (fence) return line
+      return line
+        .replace(/(\]\()(<[^>]+>|[^)\s]+)/g, (_, open, target) => {
+          const bare = target.replace(/^<|>$/g, '')
+          return open + markdownLink(bare, fromMarkdownPath)
+        })
+        .replace(/^(\s*\[[^\]]+\]:\s*)(\S+)/, (_, open, target) => open + markdownLink(target, fromMarkdownPath))
+    })
+    .join('\n')
+}
+
 // Elements that make no sense as text: icons, form controls, media.
 const DROP = new Set(['svg', 'video', 'audio', 'canvas', 'script', 'style', 'template', 'button', 'input', 'select', 'textarea', 'label', 'output', 'noscript'])
 
@@ -59,8 +99,8 @@ const isBlank = (node: any) => node.type === 'text' && !node.value.trim()
 // - a <summary> (an FAQ question) becomes a heading,
 // - elements that sit side by side with no text between them get a space,
 //   so "2.7x" and "vs. TestProf only" don't run together (outside code),
-// - links get absolute URLs, so the Markdown works out of context.
-const tidyHast = (pageUrl: string) => () => (tree: any) => {
+// - links point at the absolute URLs of the Markdown copies (markdownLink).
+const tidyHast = (markdownPath: string) => () => (tree: any) => {
   const walk = (node: any) => {
     // Code stays as it is: its highlighted spans sit side by side on purpose.
     if (!node.children || isElement(node, 'pre') || isElement(node, 'code')) return
@@ -75,9 +115,7 @@ const tidyHast = (pageUrl: string) => () => (tree: any) => {
       }
       if (child.tagName === 'summary') child.tagName = 'h3'
       if (child.tagName === 'a' && typeof child.properties?.href === 'string') {
-        const href: string = child.properties.href
-        if (href.startsWith('/')) child.properties.href = SITE_URL + href
-        else if (href.startsWith('#')) child.properties.href = pageUrl + href
+        child.properties.href = markdownLink(child.properties.href, markdownPath)
       }
       return [child]
     })
@@ -93,12 +131,12 @@ const tidyHast = (pageUrl: string) => () => (tree: any) => {
   walk(tree)
 }
 
-const htmlToMarkdown = async (html: string, pageUrl: string) => {
+const htmlToMarkdown = async (html: string, markdownPath: string) => {
   const main = html.match(/<main\b[^>]*>([\s\S]*)<\/main>/i)
   if (!main) throw new Error('no <main> in the page')
   const file = await unified()
     .use(rehypeParse, { fragment: true })
-    .use(tidyHast(pageUrl))
+    .use(tidyHast(markdownPath))
     .use(rehypeRemark)
     .use(remarkGfm)
     .use(remarkStringify, { bullet: '-', emphasis: '_', rule: '-' })
@@ -135,7 +173,9 @@ export const writeMarkdownCopies = async (siteConfig: SiteConfig) => {
     let text = await pluginMarkdown(target) ?? await pluginMarkdown(pluginFile)
     if (!text) {
       const page = await fs.readFile(htmlFileFor(outDir, relativePath), 'utf8')
-      text = `---\nurl: ${markdown}\n---\n\n` + await htmlToMarkdown(page, SITE_URL + html)
+      text = `---\nurl: ${markdown}\n---\n\n` + await htmlToMarkdown(page, markdown)
+    } else {
+      text = absoluteLinks(text, markdown)
     }
     await fs.mkdir(path.dirname(target), { recursive: true })
     await fs.writeFile(target, text)
@@ -148,7 +188,7 @@ export const writeMarkdownCopies = async (siteConfig: SiteConfig) => {
       `  Link: <${markdown}>; rel="alternate"; type="text/markdown"`,
       markdown,
       '  Content-Type: text/markdown; charset=utf-8',
-      `  Link: <${SITE_URL}${html}>; rel="canonical"`,
+      `  Link: <${SITE_URL}${html}>; rel="canonical", <${html}>; rel="alternate"; type="text/html"`,
       '  Vary: Accept',
     )
     // A locale home answers at /ru/ and at /ru.
@@ -156,4 +196,55 @@ export const writeMarkdownCopies = async (siteConfig: SiteConfig) => {
   }
 
   await fs.writeFile(path.join(outDir, '_headers'), headers.join('\n') + '\n')
+}
+
+// /llms.txt: what the site is, then links to the Markdown copies, in sidebar order.
+// The plugin's own list mixes all four languages in alphabetical order and leaves
+// out TestPro, so we write this one by hand from the English sidebar.
+type SidebarGroup = { text: string; items: { text: string; link: string }[] }
+
+const TRANSLATIONS = [
+  { label: 'Русский', link: '/ru/' },
+  { label: '日本語', link: '/ja/' },
+  { label: '简体中文', link: '/zh-cn/' },
+]
+
+export const writeLlmsTxt = async (siteConfig: SiteConfig, sidebar: SidebarGroup[]) => {
+  const link = (text: string, href: string, note?: string) =>
+    `- [${text}](${markdownLink(href, '/llms.txt')})${note ? `: ${note}` : ''}`
+  const lines = [
+    '# TestProf',
+    '',
+    '> TestProf is an open-source toolbox for profiling and speeding up Ruby test suites, RSpec and Minitest alike: profilers that show where the time goes, and recipes that fix the common causes. TestPro is the paid gem for coding agents, built on the same practice.',
+    '',
+    'Every page has a Markdown copy at its URL plus `.md`; the links below point to those copies. TestProf is built by Evil Martians.',
+    '',
+    ...sidebar.flatMap((group) => [`## ${group.text}`, '', ...group.items.map((item) => link(item.text, item.link)), '']),
+    '## TestPro',
+    '',
+    link('TestPro', '/pro', 'a private gem for Claude Code, Codex, Cursor and other coding agents that makes a Rails test suite faster: a catalog of 40+ known causes of slow Rails tests, playbooks, and every fix measured before it is kept. Pricing, benchmark results and the speedup sprint for large suites.'),
+    '',
+    '## Translations',
+    '',
+    ...TRANSLATIONS.map((t) => link(t.label, t.link)),
+    '',
+    '## Optional',
+    '',
+    `- [The whole documentation in one file](${SITE_URL}/llms-full.txt): every guide page, in all four languages`,
+  ]
+  await fs.writeFile(path.join(siteConfig.outDir, 'llms.txt'), lines.join('\n') + '\n')
+}
+
+// llms-full.txt joins the plugin's copies, each under a `url:` front matter block, with
+// their links still relative. Rewrite each page's links against its own URL.
+export const absoluteLinksInLlmsFull = async (siteConfig: SiteConfig) => {
+  const file = path.join(siteConfig.outDir, 'llms-full.txt')
+  const text = await fs.readFile(file, 'utf8')
+  const parts = text.split(/(^---\nurl: (?:>-\n\s+)?\S+\n---$)/m)
+  const rewritten = parts.map((part, i) => {
+    if (i % 2 === 1) return part
+    const header = parts[i - 1]?.match(/(https?:\/\/\S+)/)?.[1]
+    return header ? absoluteLinks(part, new URL(header).pathname) : part
+  })
+  await fs.writeFile(file, rewritten.join(''))
 }

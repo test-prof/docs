@@ -1,0 +1,11 @@
+{
+  "name": "test-prof",
+  "owner": { "name": "Evil Martians", "url": "https://evilmartians.com" },
+  "plugins": [
+    {
+      "name": "test-prof",
+      "source": "./plugin",
+      "description": "Find where a Ruby test suite spends its time with the open-source TestProf profilers, and get the fix for each cause."
+    }
+  ]
+}

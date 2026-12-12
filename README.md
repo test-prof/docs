@@ -6,6 +6,17 @@ This repo only contains assets and general docs (not related to a particular Tes
 
 Most of the documentation lives in [the main repo](https://github.com/test-prof/test-prof/master/docs).
 
+## Agent skill
+
+`plugin/` holds a free skill for coding agents, `test-prof-diagnose`: it runs the TestProf profilers on a suite and writes a diagnosis with the fix for each cause. In Claude Code:
+
+```sh
+/plugin marketplace add test-prof/docs
+/plugin install test-prof@test-prof
+```
+
+In other agents, copy [`plugin/skills/test-prof-diagnose`](plugin/skills/test-prof-diagnose) to the agent's skills folder.
+
 ## Contributing
 
 The quickest way to fix a typo or propose a small change is to use GitHub web interface (open a file, click on "Edit", create a PR).

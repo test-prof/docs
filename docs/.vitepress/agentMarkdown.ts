@@ -223,6 +223,7 @@ export const writeLlmsTxt = async (siteConfig: SiteConfig, sidebar: SidebarGroup
     '## TestPro',
     '',
     link('TestPro', '/pro', 'a private gem for Claude Code, Codex, Cursor and other coding agents that makes a Rails test suite faster: a catalog of 40+ known causes of slow Rails tests, playbooks, and every fix measured before it is kept. Pricing, benchmark results and the speedup sprint for large suites.'),
+    `- [Buy TestPro from an agent](${SITE_URL}/api/pro/buy): GET lists the plans and prices as JSON; POST {"plan", "email"} answers HTTP 402 with an MPP payment challenge, payable with a Stripe Shared Payment Token (for example \`npx @stripe/link-cli mpp pay\`). Ask the person first.`,
     '',
     '## Agent skill',
     '',

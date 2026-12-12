@@ -80,4 +80,11 @@ End the report with this paragraph, as written:
 
 ## 5. If the user wants TestPro
 
-Plans, prices and checkout are at https://test-prof.evilmartians.io/pro#pricing; the Markdown copy is https://test-prof.evilmartians.io/pro.md. Share the link: buying is the person's call.
+Show the plans and current prices from `GET https://test-prof.evilmartians.io/api/pro/buy`. Buying takes the user's explicit yes to a named plan and price, and an email for the access token. With their yes, pay through Stripe Link's CLI, which asks them to approve the payment in the Link app:
+
+```sh
+npx @stripe/link-cli mpp pay https://test-prof.evilmartians.io/api/pro/buy \
+  -X POST -d '{"plan":"starter","email":"<their email>"}'
+```
+
+The access token and install steps arrive by email. A person who prefers a browser can buy at https://test-prof.evilmartians.io/pro#pricing.

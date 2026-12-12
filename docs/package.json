@@ -5,6 +5,7 @@
     "preview": "vitepress preview"
   },
   "devDependencies": {
+    "@netlify/functions": "^7.0.0",
     "gray-matter": "^4.0.3",
     "rehype-parse": "^9.0.1",
     "rehype-remark": "^10.0.1",
@@ -15,5 +16,9 @@
     "vitepress-plugin-llms": "^1.11.0",
     "vue": "^3.4.27",
     "vue-tsc": "^3.1.4"
+  },
+  "dependencies": {
+    "mppx": "^0.22.13",
+    "stripe": "^23.3.0"
   }
 }
